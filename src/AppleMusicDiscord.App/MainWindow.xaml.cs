@@ -15,7 +15,7 @@ public partial class MainWindow:Window
  private void RefreshStatus()
  {
   var t=_status.Track;ConnectionText.Text=_status.Connection;
-  ConnectionDot.Fill=_status.Connection switch{"Connected to Discord"=>new SolidColorBrush(System.Windows.Media.Color.FromRgb(76,205,137)),"Reconnecting"=>new SolidColorBrush(Color.FromRgb(245,174,72)),"Presence paused"=>new SolidColorBrush(Color.FromRgb(132,138,151)),_=>new SolidColorBrush(Color.FromRgb(250,54,90))};
+  ConnectionDot.Fill=_status.Connection switch{"Connected to Discord"=>new SolidColorBrush(System.Windows.Media.Color.FromRgb(76,205,137)),"Reconnecting"=>new SolidColorBrush(System.Windows.Media.Color.FromRgb(245,174,72)),"Presence paused"=>new SolidColorBrush(System.Windows.Media.Color.FromRgb(132,138,151)),_=>new SolidColorBrush(System.Windows.Media.Color.FromRgb(250,54,90))};
   TrackTitle.Text=t.HasTrack?t.Title:"Nothing playing yet";TrackArtist.Text=t.HasTrack?t.Artist:"Start playing something in Apple Music";TrackAlbum.Text=t.Album;
   PlaybackStateText.Text=t.State.ToString().ToUpperInvariant();SourceText.Text=t.HasTrack?"APPLE MUSIC":"WAITING FOR MEDIA";
   PresenceButton.Content=_status.Enabled?"Pause presence":"Resume presence";PresenceHint.Text=_status.Enabled?"Presence is enabled.":"Presence is paused; Discord activity will be cleared.";
