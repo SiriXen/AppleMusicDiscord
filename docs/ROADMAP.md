@@ -1,33 +1,25 @@
 # Roadmap
 
-## Foundation
-- [x] Repository and Windows .NET project
-- [x] Normalized track model and media/presence contracts
-- [x] Windows CI workflow
-- [x] Fix initial NuGet package downgrade
-- [x] SMTC session enumeration and configurable Apple Music matching
-- [x] SMTC thumbnail extraction and local caching
-- [x] Apple catalogue artwork fallback
-- [x] Discord desktop RPC IPC handshake and SET_ACTIVITY publisher
-- [x] Listening activity, timestamps, and Apple Music button
-- [ ] Verify build and runtime behavior on Windows
+## Foundation and integration
+- [x] Windows .NET application and SMTC reader
+- [x] Apple artwork fallback
+- [x] Discord desktop RPC publisher
+- [x] Listening activity, timestamps and Apple Music link
+- [x] Windows x64 self-contained CI build
 
-## Reliability
-- [ ] Verify Apple Music session ID on supported app versions
-- [ ] Handle session switching and multiple active media sessions
-- [ ] Add robust Discord IPC reconnect loop and response/event handling
-- [ ] Preserve correct timeline after pause/resume and seek
-- [ ] Add structured diagnostics and log rotation
+## Desktop experience
+- [x] WPF now-playing dashboard
+- [x] System tray and hide-on-close behavior
+- [x] Pause/resume presence control
+- [x] Settings UI and local settings persistence
+- [x] Optional Windows sign-in startup
+- [ ] Branded application icon and installer wizard artwork
+- [ ] Live progress ticker and richer diagnostics
 
-## User experience
-- [ ] WPF settings window
-- [ ] System tray icon and menu
-- [ ] Start with Windows option
-- [ ] Connection and playback status
-- [ ] Artwork preview and fallback configuration
-
-## Packaging
-- [ ] Self-contained x64 publish
-- [ ] Windows installer
-- [ ] Versioned GitHub releases
-- [ ] Upgrade/uninstall testing
+## Reliability and release
+- [ ] Verify SMTC source IDs across Apple Music versions
+- [ ] Verify Discord reconnect after Discord restarts
+- [ ] Verify pause, seek, track switching and missing metadata
+- [ ] Windows machine-level integration testing
+- [ ] Build and test signed installer
+- [ ] Automatic update feed and release channel

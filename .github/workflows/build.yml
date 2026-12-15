@@ -1,39 +1,37 @@
 name: Windows build
-
 on:
   push:
     branches: [ main ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   build:
     runs-on: windows-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
-
       - name: Restore
         run: dotnet restore .\src\AppleMusicDiscord.App\AppleMusicDiscord.App.csproj
-
       - name: Build
         run: dotnet build .\src\AppleMusicDiscord.App\AppleMusicDiscord.App.csproj --configuration Release --no-restore
-
       - name: Publish self-contained x64
         run: dotnet publish .\src\AppleMusicDiscord.App\AppleMusicDiscord.App.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true --output .\artifacts\win-x64
-
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+      - name: Build installer
+        run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /O"artifacts" installer\AppleMusicDiscord.iss'
       - name: Upload build output
         uses: actions/upload-artifact@v4
         with:
           name: AppleMusicDiscord-win-x64
-          path: artifacts/win-x64/
+          path: |
+            artifacts/win-x64/
+            artifacts/AppleMusicDiscord-Setup-*-x64.exe
           if-no-files-found: error

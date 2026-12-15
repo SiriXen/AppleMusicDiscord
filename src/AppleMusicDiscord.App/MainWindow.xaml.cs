@@ -1,0 +1,46 @@
+using System.Diagnostics;using System.Text.Json;using System.Text.Json.Nodes;using System.Windows;using System.Windows.Media;using System.Windows.Media.Imaging;using System.Windows.Threading;using Microsoft.Extensions.Configuration;using Microsoft.Win32;
+namespace AppleMusicDiscord;
+public partial class MainWindow:Window
+{
+ private readonly PlaybackStatusStore _status;private readonly string _settingsPath;private readonly DispatcherTimer _timer;
+ public event EventHandler? RequestExit;
+ public MainWindow(PlaybackStatusStore status,IConfiguration configuration,string settingsPath)
+ {
+  InitializeComponent();_status=status;_settingsPath=settingsPath;
+  ApplicationIdBox.Password=configuration["Discord:ApplicationId"]??"";SourceMatchBox.Text=configuration["Media:SourceAppUserModelIdContains"]??"AppleMusic";
+  PollIntervalBox.Text=configuration["Presence:PollIntervalMilliseconds"]??"1500";StartupCheck.IsChecked=IsStartupEnabled();
+  _timer=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(500)};_timer.Tick+=(_,_)=>RefreshStatus();_timer.Start();RefreshStatus();
+ }
+ public void TogglePresenceFromTray(){_status.SetEnabled(!_status.Enabled);RefreshStatus();}
+ private void RefreshStatus()
+ {
+  var t=_status.Track;ConnectionText.Text=_status.Connection;
+  ConnectionDot.Fill=_status.Connection switch{"Connected to Discord"=>new SolidColorBrush(Color.FromRgb(76,205,137)),"Reconnecting"=>new SolidColorBrush(Color.FromRgb(245,174,72)),"Presence paused"=>new SolidColorBrush(Color.FromRgb(132,138,151)),_=>new SolidColorBrush(Color.FromRgb(250,54,90))};
+  TrackTitle.Text=t.HasTrack?t.Title:"Nothing playing yet";TrackArtist.Text=t.HasTrack?t.Artist:"Start playing something in Apple Music";TrackAlbum.Text=t.Album;
+  PlaybackStateText.Text=t.State.ToString().ToUpperInvariant();SourceText.Text=t.HasTrack?"APPLE MUSIC":"WAITING FOR MEDIA";
+  PresenceButton.Content=_status.Enabled?"Pause presence":"Resume presence";PresenceHint.Text=_status.Enabled?"Presence is enabled.":"Presence is paused; Discord activity will be cleared.";
+  if(t.Duration is{} d&&t.Position is{} p&&d.TotalSeconds>0){var live=t.State==AppleMusicDiscord.Models.PlaybackState.Playing?p+DateTimeOffset.UtcNow-t.ObservedAt:p;PlaybackProgress.Value=Math.Clamp(live.TotalSeconds/d.TotalSeconds*100,0,100);}else PlaybackProgress.Value=0;
+  ArtworkFallback.Visibility=Visibility.Visible;ArtworkImage.Source=null;
+  if(t.ArtworkUri is{IsAbsoluteUri:true} uri){try{var image=new BitmapImage();image.BeginInit();image.CacheOption=BitmapCacheOption.OnLoad;image.UriSource=uri;image.EndInit();image.Freeze();ArtworkImage.Source=image;ArtworkFallback.Visibility=Visibility.Collapsed;}catch{}}
+ }
+ private void PresenceButton_Click(object sender,RoutedEventArgs e)=>TogglePresenceFromTray();
+ private void Minimize_Click(object sender,RoutedEventArgs e)=>Hide();
+ private async void SaveSettings_Click(object sender,RoutedEventArgs e)
+ {
+  if(!int.TryParse(PollIntervalBox.Text,out var interval)||interval is<750 or>10000){SettingsHint.Text="Refresh interval must be between 750 and 10000 milliseconds.";return;}
+  try{
+   Directory.CreateDirectory(Path.GetDirectoryName(_settingsPath)!);
+   var settings=File.Exists(_settingsPath)?JsonNode.Parse(await File.ReadAllTextAsync(_settingsPath)) as JsonObject??new JsonObject():new JsonObject();
+   settings["Discord"]??=new JsonObject();settings["Media"]??=new JsonObject();settings["Presence"]??=new JsonObject();settings["App"]??=new JsonObject();
+   settings["Discord"]!["ApplicationId"]=ApplicationIdBox.Password.Trim();settings["Media"]!["SourceAppUserModelIdContains"]=string.IsNullOrWhiteSpace(SourceMatchBox.Text)?"AppleMusic":SourceMatchBox.Text.Trim();
+   settings["Presence"]!["PollIntervalMilliseconds"]=interval;settings["Presence"]!["Enabled"]=_status.Enabled;settings["App"]!["StartWithWindows"]=StartupCheck.IsChecked==true;
+   await File.WriteAllTextAsync(_settingsPath,settings.ToJsonString(new JsonSerializerOptions{WriteIndented=true}));SetStartup(StartupCheck.IsChecked==true);
+   SettingsHint.Text="Settings saved. Restart required to apply connection and polling changes.";
+   if(MessageBox.Show("Settings saved. Restart Apple Music Discord now?","Restart required",MessageBoxButton.YesNo,MessageBoxImage.Information)==MessageBoxResult.Yes)RestartApplication();
+  }catch(Exception ex){SettingsHint.Text="Could not save settings: "+ex.Message;}
+ }
+ private static bool IsStartupEnabled(){using var k=Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run");return k?.GetValue("AppleMusicDiscord") is string;}
+ private static void SetStartup(bool enabled){using var k=Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run",true)??Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run")??throw new InvalidOperationException("Cannot access Windows startup settings.");if(enabled){var exe=Environment.ProcessPath??Process.GetCurrentProcess().MainModule?.FileName;if(!string.IsNullOrWhiteSpace(exe))k.SetValue("AppleMusicDiscord",$"\"{exe}\" --minimized");}else k.DeleteValue("AppleMusicDiscord",false);}
+ private void RestartApplication(){var exe=Environment.ProcessPath??Process.GetCurrentProcess().MainModule?.FileName;if(!string.IsNullOrWhiteSpace(exe))Process.Start(new ProcessStartInfo(exe){UseShellExecute=true});RequestExit?.Invoke(this,EventArgs.Empty);}
+ protected override void OnClosing(System.ComponentModel.CancelEventArgs e){if(!Application.Current.Dispatcher.HasShutdownStarted){e.Cancel=true;Hide();return;}_timer.Stop();base.OnClosing(e);}
+}
