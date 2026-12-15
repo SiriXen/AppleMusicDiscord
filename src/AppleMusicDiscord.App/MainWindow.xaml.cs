@@ -15,11 +15,11 @@ public partial class MainWindow:Window
  private void RefreshStatus()
  {
   var t=_status.Track;ConnectionText.Text=_status.Connection;
-  ConnectionDot.Fill=_status.Connection switch{"Connected to Discord"=>new SolidColorBrush(Color.FromRgb(76,205,137)),"Reconnecting"=>new SolidColorBrush(Color.FromRgb(245,174,72)),"Presence paused"=>new SolidColorBrush(Color.FromRgb(132,138,151)),_=>new SolidColorBrush(Color.FromRgb(250,54,90))};
+  ConnectionDot.Fill=_status.Connection switch{"Connected to Discord"=>new SolidColorBrush(System.Windows.Media.Color.FromRgb(76,205,137)),"Reconnecting"=>new SolidColorBrush(Color.FromRgb(245,174,72)),"Presence paused"=>new SolidColorBrush(Color.FromRgb(132,138,151)),_=>new SolidColorBrush(Color.FromRgb(250,54,90))};
   TrackTitle.Text=t.HasTrack?t.Title:"Nothing playing yet";TrackArtist.Text=t.HasTrack?t.Artist:"Start playing something in Apple Music";TrackAlbum.Text=t.Album;
   PlaybackStateText.Text=t.State.ToString().ToUpperInvariant();SourceText.Text=t.HasTrack?"APPLE MUSIC":"WAITING FOR MEDIA";
   PresenceButton.Content=_status.Enabled?"Pause presence":"Resume presence";PresenceHint.Text=_status.Enabled?"Presence is enabled.":"Presence is paused; Discord activity will be cleared.";
-  if(t.Duration is{} d&&t.Position is{} p&&d.TotalSeconds>0){var live=t.State==AppleMusicDiscord.Models.PlaybackState.Playing?p+DateTimeOffset.UtcNow-t.ObservedAt:p;PlaybackProgress.Value=Math.Clamp(live.TotalSeconds/d.TotalSeconds*100,0,100);}else PlaybackProgress.Value=0;
+  if(t.Duration is{} d&&t.Position is{} p&&d.TotalSeconds>0){var live=t.State==AppleMusicDiscord.Models.PlaybackState.Playing?p+(DateTimeOffset.UtcNow-t.ObservedAt):p;PlaybackProgress.Value=Math.Clamp(live.TotalSeconds/d.TotalSeconds*100,0,100);}else PlaybackProgress.Value=0;
   ArtworkFallback.Visibility=Visibility.Visible;ArtworkImage.Source=null;
   if(t.ArtworkUri is{IsAbsoluteUri:true} uri){try{var image=new BitmapImage();image.BeginInit();image.CacheOption=BitmapCacheOption.OnLoad;image.UriSource=uri;image.EndInit();image.Freeze();ArtworkImage.Source=image;ArtworkFallback.Visibility=Visibility.Collapsed;}catch{}}
  }
