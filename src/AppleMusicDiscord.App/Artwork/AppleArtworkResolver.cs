@@ -7,7 +7,7 @@ public sealed class AppleArtworkResolver(HttpClient http)
  private readonly Dictionary<string,(Uri? Artwork,Uri? Track)> _cache=new(StringComparer.OrdinalIgnoreCase);
  public async Task<(Uri? Artwork,Uri? Track)> ResolveAsync(TrackSnapshot track,CancellationToken token)
  {
-  if(track.ArtworkUri is not null)return(track.ArtworkUri,track.AppleMusicUri);
+  if(track.ArtworkUri is{IsAbsoluteUri:true} remote&&(remote.Scheme=="https"||remote.Scheme=="http"))return(remote,track.AppleMusicUri);
   var key=$"{track.Title}|{track.Artist}";if(_cache.TryGetValue(key,out var cached))return cached;
   if(string.IsNullOrWhiteSpace(track.Title))return(null,null);
   try
