@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Configuration;
 using AppleMusicDiscord.Artwork;using AppleMusicDiscord.Media;using AppleMusicDiscord.Presence;using Microsoft.Extensions.DependencyInjection;using Microsoft.Extensions.Hosting;using Microsoft.Extensions.Logging;
 namespace AppleMusicDiscord;
 internal static class Program

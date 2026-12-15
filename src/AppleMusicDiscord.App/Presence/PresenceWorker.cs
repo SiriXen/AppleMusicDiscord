@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Configuration;
 using AppleMusicDiscord.Artwork;using AppleMusicDiscord.Media;using AppleMusicDiscord.Models;using Microsoft.Extensions.Hosting;using Microsoft.Extensions.Logging;
 namespace AppleMusicDiscord.Presence;
 public sealed class PresenceWorker(IMediaSessionReader media,AppleArtworkResolver artwork,IDiscordPresencePublisher publisher,ILogger<PresenceWorker> log,IConfiguration config):BackgroundService
