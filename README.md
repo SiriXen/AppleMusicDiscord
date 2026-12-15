@@ -1,36 +1,35 @@
 # Apple Music Discord
 
-A Windows companion that publishes Apple Music playback as Discord Rich Presence.
+A lightweight Windows background companion that automatically shares Apple Music playback to Discord Rich Presence. It is **not a music player**.
 
-## Current build — 0.2.0
-- Windows SMTC session detection and track metadata.
+## How it works
+1. Install and launch Apple Music Discord once.
+2. On first launch, enter your Discord Application ID (from the Discord Developer Portal) and save.
+3. Keep Discord desktop and Apple Music running.
+4. After setup, Apple Music Discord starts quietly in the system tray. Open Apple Music and play music; your Discord activity updates automatically.
+
+The companion reads Windows media-session metadata (SMTC), resolves album artwork, and publishes the activity through Discord's local RPC connection. It does not need to stay visibly open.
+
+## Features
+- Automatic Apple Music session detection and track-change updates.
 - Album artwork from SMTC, with Apple catalogue fallback.
-- Discord desktop RPC using its local IPC connection.
-- Listening activity, playback timestamps and Apple Music link.
-- WPF dashboard with now-playing artwork and connection status.
-- System tray operation; closing the window hides the app.
-- Pause/resume presence control.
-- Settings for Discord Application ID, media session match and polling interval.
+- Discord Rich Presence with listening activity, playback timestamps and Apple Music link.
+- Lightweight system-tray background operation.
+- Tray controls to open settings, pause/resume presence, or exit.
 - Optional Windows sign-in startup.
-- Self-contained Windows x64 publish and Inno Setup installer.
+- Self-contained Windows x64 installer.
 
 ## Requirements
 Windows 10 (19041+) or Windows 11 x64, Apple Music for Windows, and Discord desktop.
 
-## First launch
-1. Start Discord desktop and Apple Music.
-2. Launch Apple Music Discord.
-3. Open Settings and enter the Application ID from the Discord Developer Portal.
-4. Save and restart the app.
-5. Play a track. The dashboard and Discord profile should update.
+## Configuration
+Create an application in the Discord Developer Portal and copy its Application ID into the app's settings. Only the Application ID is needed. Never use or share a Discord user token.
 
-Only a Discord Application ID is required. Never use or share a Discord user token.
+Settings are stored in `%LOCALAPPDATA%\AppleMusicDiscord\appsettings.json`. After setup, the app starts in the tray by default. Double-click the tray icon to open settings; use `--window` to force the window to open.
 
 ## Diagnostics
-In a development checkout, use the diagnostic switches:
+In a development checkout:
 - `dotnet run --project .\src\AppleMusicDiscord.App\AppleMusicDiscord.App.csproj -- --list-sessions`
 - `dotnet run --project .\src\AppleMusicDiscord.App\AppleMusicDiscord.App.csproj -- --probe-smtc`
 
 If Apple Music is not detected, set the session match field to a substring of its SMTC source app ID.
-
-Settings are stored in %LOCALAPPDATA%\AppleMusicDiscord\appsettings.json.
