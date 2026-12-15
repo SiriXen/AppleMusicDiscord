@@ -1,3 +1,4 @@
+using System.IO;
 using System.IO.Pipes;using System.Text.Json;using AppleMusicDiscord.Models;using Microsoft.Extensions.Logging;
 namespace AppleMusicDiscord.Presence;
 public sealed class DiscordPresencePublisher:IDiscordPresencePublisher
