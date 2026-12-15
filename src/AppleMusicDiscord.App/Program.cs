@@ -1,56 +1,18 @@
-using AppleMusicDiscord.Media;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Logging;
-
+using AppleMusicDiscord.Artwork;using AppleMusicDiscord.Media;using AppleMusicDiscord.Presence;using Microsoft.Extensions.DependencyInjection;using Microsoft.Extensions.Hosting;using Microsoft.Extensions.Logging;
 namespace AppleMusicDiscord;
-
 internal static class Program
 {
-    private static async Task<int> Main(string[] args)
-    {
-        using var loggerFactory = LoggerFactory.Create(builder =>
-            builder.AddSimpleConsole(options =>
-            {
-                options.SingleLine = true;
-                options.TimestampFormat = "HH:mm:ss ";
-            }));
-
-        var logger = loggerFactory.CreateLogger("AppleMusicDiscord");
-        try
-        {
-            var configuration = new ConfigurationBuilder()
-                .SetBasePath(AppContext.BaseDirectory)
-                .AddJsonFile("appsettings.json", optional: true)
-                .AddEnvironmentVariables("AMDC_")
-                .Build();
-
-            logger.LogInformation("AppleMusicDiscord starting.");
-            logger.LogInformation("Configuration loaded. Discord publishing is not enabled until RPC transport is implemented.");
-
-            if (args.Contains("--probe-smtc", StringComparer.OrdinalIgnoreCase))
-            {
-                var reader = new SmtcMediaSessionReader();
-                var track = await reader.ReadAsync(CancellationToken.None);
-
-                logger.LogInformation(
-                    "SMTC snapshot: State={State}, Title={Title}, Artist={Artist}, Album={Album}, Position={Position}, Duration={Duration}",
-                    track.State, track.Title, track.Artist, track.Album, track.Position, track.Duration);
-
-                return 0;
-            }
-
-            var applicationId = configuration["Discord:ApplicationId"];
-            logger.LogInformation("Discord application ID configured: {Configured}",
-                !string.IsNullOrWhiteSpace(applicationId) &&
-                applicationId != "REPLACE_WITH_YOUR_DISCORD_APPLICATION_ID");
-
-            logger.LogInformation("Run with --probe-smtc to inspect the active Windows media session.");
-            return 0;
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Application failed.");
-            return 1;
-        }
-    }
+ private static async Task<int> Main(string[] args){try{
+  var b=Host.CreateApplicationBuilder(args);b.Configuration.AddJsonFile("appsettings.json",optional:true,reloadOnChange:true);b.Configuration.AddEnvironmentVariables("AMDC_");
+  b.Logging.ClearProviders();b.Logging.AddSimpleConsole(o=>{o.SingleLine=true;o.TimestampFormat="HH:mm:ss ";});
+  var appId=b.Configuration["Discord:ApplicationId"]??"";var source=b.Configuration["Media:SourceAppUserModelIdContains"]??"AppleMusic";
+  b.Services.AddSingleton<IMediaSessionReader>(_=>new SmtcMediaSessionReader(source));
+  b.Services.AddHttpClient<AppleArtworkResolver>(c=>{c.DefaultRequestHeaders.UserAgent.ParseAdd("AppleMusicDiscord/0.2");c.Timeout=TimeSpan.FromSeconds(8);});
+  b.Services.AddSingleton(sp=>new DiscordPresencePublisher(appId,sp.GetRequiredService<ILogger<DiscordPresencePublisher>>()));
+  b.Services.AddSingleton<IDiscordPresencePublisher>(sp=>sp.GetRequiredService<DiscordPresencePublisher>());
+  b.Services.AddHostedService<PresenceWorker>();
+  if(args.Contains("--list-sessions",StringComparer.OrdinalIgnoreCase)){foreach(var id in await new SmtcMediaSessionReader(source).ListSessionsAsync(CancellationToken.None))Console.WriteLine(id);return 0;}
+  if(args.Contains("--probe-smtc",StringComparer.OrdinalIgnoreCase)){var t=await new SmtcMediaSessionReader(source).ReadAsync(CancellationToken.None);Console.WriteLine($"Source: {t.SourceAppUserModelId}\nState: {t.State}\nTitle: {t.Title}\nArtist: {t.Artist}\nAlbum: {t.Album}\nPosition: {t.Position} / {t.Duration}\nArtwork: {t.ArtworkUri}");return 0;}
+  using var host=b.Build();await host.RunAsync();return 0;
+ }catch(Exception ex){Console.Error.WriteLine(ex);return 1;}}
 }

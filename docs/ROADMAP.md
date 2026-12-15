@@ -1,51 +1,33 @@
 # Roadmap
 
-## Phase 0 — Repository foundation
-- [x] Create repository and project structure
-- [x] Add Windows-targeted .NET project
-- [x] Define normalized track model and media/presence contracts
-- [x] Add CI build workflow
-- [ ] Verify restore/build on Windows runner
+## Foundation
+- [x] Repository and Windows .NET project
+- [x] Normalized track model and media/presence contracts
+- [x] Windows CI workflow
+- [x] Fix initial NuGet package downgrade
+- [x] SMTC session enumeration and configurable Apple Music matching
+- [x] SMTC thumbnail extraction and local caching
+- [x] Apple catalogue artwork fallback
+- [x] Discord desktop RPC IPC handshake and SET_ACTIVITY publisher
+- [x] Listening activity, timestamps, and Apple Music button
+- [ ] Verify build and runtime behavior on Windows
 
-## Phase 1 — Apple Music detection
-- [x] Add initial SMTC reader
-- [ ] Verify Apple Music session selection behavior
-- [ ] Verify metadata updates between tracks
-- [ ] Verify pause, resume, and stopped behavior
-- [ ] Retrieve thumbnail stream into a local image file
-- [ ] Track timeline position reliably
+## Reliability
+- [ ] Verify Apple Music session ID on supported app versions
+- [ ] Handle session switching and multiple active media sessions
+- [ ] Add robust Discord IPC reconnect loop and response/event handling
+- [ ] Preserve correct timeline after pause/resume and seek
+- [ ] Add structured diagnostics and log rotation
 
-## Phase 2 — Discord Rich Presence
-- [ ] Select and pin a maintained Discord RPC client
-- [ ] Connect to Discord desktop IPC
-- [ ] Publish track title, artist, and album
-- [ ] Publish timestamps for elapsed playback
-- [ ] Clear activity when playback stops or session disappears
-- [ ] Reconnect after Discord restarts
-
-## Phase 3 — Artwork
-- [ ] Resolve Apple catalogue artwork from metadata
-- [ ] Validate Discord image asset/URL support
-- [ ] Add artwork caching and fallback image
-- [ ] Avoid unnecessary network requests
-
-## Phase 4 — User experience
+## User experience
 - [ ] WPF settings window
 - [ ] System tray icon and menu
 - [ ] Start with Windows option
 - [ ] Connection and playback status
-- [ ] Logging and diagnostics
+- [ ] Artwork preview and fallback configuration
 
-## Phase 5 — Packaging
+## Packaging
 - [ ] Self-contained x64 publish
-- [ ] Installer
-- [ ] Versioning and release workflow
+- [ ] Windows installer
+- [ ] Versioned GitHub releases
 - [ ] Upgrade/uninstall testing
-
-## Acceptance criteria
-- Playing a track in Apple Music results in a matching Discord activity.
-- Track changes update without restarting the app.
-- Pause/resume does not reset the track identity.
-- Playback stop clears the activity.
-- Discord restart causes automatic reconnection.
-- No Apple Music account credentials are requested or stored.

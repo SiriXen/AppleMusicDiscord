@@ -1,33 +1,25 @@
 # Implementation notes
 
 ## Media detection
+Uses Windows Global System Media Transport Controls (GSMTC/SMTC). It enumerates sessions and selects the one whose `SourceAppUserModelId` contains the configured value (default `AppleMusic`). Run `--list-sessions` if your installed Apple Music build exposes a different identifier, then configure `Media:SourceAppUserModelIdContains`.
 
-The current reader uses Windows Global System Media Transport Controls (GSMTC/SMTC). It requests the session manager, reads the current session, media properties, playback information, and timeline.
+Reads title, artist, album, playback state, timeline, source app ID, and session thumbnail. Thumbnail streams are copied into the local cache with a 12 MiB size limit.
 
-### Known limitations in the initial reader
-
-- `GetCurrentSession()` returns the Windows-selected current session, which must be checked against Apple Music behavior on the target machine.
-- A media session may exist while no meaningful track is active.
-- Timeline values can be unavailable or stale for some apps.
-- Thumbnail is a stream reference, not a public URL. A later implementation must copy the stream to a cache file or resolve catalogue artwork separately.
-- The current code reads a snapshot on demand. Event-driven session and playback notifications are planned to reduce polling and improve responsiveness.
-
-## Discord transport
-
-The publisher is currently an explicit placeholder. No fake success is reported. The next implementation step is to select a maintained .NET Discord RPC library, verify its current API, pin its package version, and test against Discord desktop on Windows.
-
-Rich Presence is an activity registered by a Discord application. It is not the same as the official Spotify integration and cannot reproduce Spotify's first-party badge or controls exactly.
+## Discord RPC
+Connects to Discord desktop IPC named pipes `discord-ipc-0` through `discord-ipc-9`, performs the RPC handshake, and sends `SET_ACTIVITY`. It publishes activity type `2` (Listening), playback timestamps, and a Play on Apple Music button. Discord desktop must be running. Only a Developer Portal Application ID is needed; never use a Discord user token.
 
 ## Artwork
-
-SMTC thumbnail data and Apple catalogue artwork are separate sources. Prefer the session thumbnail when available; otherwise resolve a catalogue match using track title and artist, with caching and fallback behavior. Do not assume any arbitrary remote image URL is accepted by the Discord RPC image field.
+Prefers the Windows SMTC thumbnail. If unavailable, queries Apple's public iTunes Search API using title and artist. The public artwork URL is passed as Rich Presence `large_image`; Discord supports external image URLs through its media proxy. If no URL is available, the app asset key `apple_music` is used.
 
 ## Diagnostics
-
-Run:
-
 ```powershell
+dotnet run --project .\src\AppleMusicDiscord.App\AppleMusicDiscord.App.csproj -- --list-sessions
 dotnet run --project .\src\AppleMusicDiscord.App\AppleMusicDiscord.App.csproj -- --probe-smtc
+dotnet run --project .\src\AppleMusicDiscord.App\AppleMusicDiscord.App.csproj
 ```
 
-The output reports the selected Windows media session's title, artist, album, state, and timeline if exposed.
+## Limitations
+- Apple Music's SMTC source identifier can vary by installed package/version.
+- Metadata and timeline availability depend on Apple Music's implementation.
+- This is a custom Rich Presence integration, not Spotify's first-party integration.
+- The first version runs as a console background process; tray UI and installer remain planned.

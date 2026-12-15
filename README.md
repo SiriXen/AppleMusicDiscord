@@ -2,70 +2,46 @@
 
 A lightweight Windows companion that publishes the currently playing Apple Music track to Discord as Rich Presence.
 
-> **Status:** Early development. The repository currently contains the project foundation and build pipeline. Playback detection and Discord publishing must be validated on a Windows machine with Apple Music and Discord installed.
+**Status:** Early development. This branch adds SMTC session detection, thumbnail caching, Apple catalogue artwork fallback, and a native Discord desktop RPC IPC publisher. Windows runtime validation is still required.
 
-## Goals
-
-- Detect the active Windows media session through System Media Transport Controls (SMTC).
-- Read track title, artist, album, playback state, and timeline.
-- Publish a listening activity to the Discord desktop client through Discord Rich Presence.
-- Resolve album artwork and display it in the activity where Discord's asset rules permit.
-- Run quietly in the Windows notification area and reconnect after Discord restarts.
-
-## Planned architecture
-
-```text
-Apple Music (Windows)
-        |
-        v
-Windows SMTC adapter
-        |
-        v
-Normalized track snapshot
-        |
-        +------> Artwork resolver
-        |
-        v
-Presence coordinator
-        |
-        v
-Discord RPC client
-        |
-        v
-Discord Rich Presence
-```
+## Features
+- Selects the Apple Music media session using its Windows SMTC source app ID.
+- Reads title, artist, album, playback state, and timeline.
+- Saves the SMTC album thumbnail to a local cache.
+- Looks up Apple catalogue artwork when the session thumbnail is unavailable.
+- Connects to Discord desktop through its local RPC named pipe.
+- Publishes a Listening activity, playback timestamps, and a Play on Apple Music button.
+- Clears activity when playback stops.
 
 ## Requirements
-
-- Windows 10 or Windows 11 (x64)
+- Windows 10 (19041+) or Windows 11, x64
 - .NET 8 SDK
 - Apple Music for Windows
 - Discord desktop application
 
-## Build
+## Setup
+1. Create an application at https://discord.com/developers/applications.
+2. Copy its Application ID.
+3. Copy `appsettings.example.json` to `appsettings.json`.
+4. Put the ID in `Discord:ApplicationId`.
+5. Start Discord desktop and Apple Music.
+6. Run:
+```powershell
+dotnet run --project .\src\AppleMusicDiscord.App\AppleMusicDiscord.App.csproj
+```
 
+Do not use or share a Discord account token. Only the Application ID is needed.
+
+## Diagnostics
+```powershell
+dotnet run --project .\src\AppleMusicDiscord.App\AppleMusicDiscord.App.csproj -- --list-sessions
+dotnet run --project .\src\AppleMusicDiscord.App\AppleMusicDiscord.App.csproj -- --probe-smtc
+```
+If the Apple Music session ID is not matched, configure `Media:SourceAppUserModelIdContains` using a unique substring printed by `--list-sessions`.
+
+## Build
 ```powershell
 dotnet restore .\src\AppleMusicDiscord.App\AppleMusicDiscord.App.csproj
 dotnet build .\src\AppleMusicDiscord.App\AppleMusicDiscord.App.csproj -c Release
 ```
-
-## Configuration
-
-Create a local `appsettings.json` from `appsettings.example.json` and set your Discord Application ID. Do not commit personal tokens, credentials, or machine-specific configuration.
-
-The Discord Application ID is a public application identifier, not a user token. Create an application in the [Discord Developer Portal](https://discord.com/developers/applications).
-
-## Important implementation notes
-
-- SMTC reports media sessions exposed by Windows; Apple Music's exact metadata and timeline behavior must be verified against the installed app version.
-- Rich Presence is not Spotify's official first-party integration. It is a custom Discord application activity.
-- Artwork behavior depends on Discord's Rich Presence image rules. Remote artwork URLs are not assumed to work as arbitrary large-image keys; the implementation will use supported image assets/URLs only after validation.
-- No Apple Music account credentials are required or collected.
-
-## Development status
-
-See [ROADMAP.md](docs/ROADMAP.md) for milestones and known limitations.
-
-## License
-
-MIT. See [LICENSE](LICENSE).
+This is a custom Discord Rich Presence application, not Spotify's first-party integration. Runtime behavior must be tested with the installed Apple Music and Discord versions. See [ROADMAP.md](docs/ROADMAP.md).
