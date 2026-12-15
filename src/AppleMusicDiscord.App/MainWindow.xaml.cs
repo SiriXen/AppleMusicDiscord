@@ -23,6 +23,7 @@ public partial class MainWindow:Window
   ArtworkFallback.Visibility=Visibility.Visible;ArtworkImage.Source=null;
   if(t.ArtworkUri is{IsAbsoluteUri:true} uri){try{var image=new BitmapImage();image.BeginInit();image.CacheOption=BitmapCacheOption.OnLoad;image.UriSource=uri;image.EndInit();image.Freeze();ArtworkImage.Source=image;ArtworkFallback.Visibility=Visibility.Collapsed;}catch{}}
  }
+ private void CreatorDiscord_Click(object sender,System.Windows.Navigation.RequestNavigateEventArgs e){Process.Start(new ProcessStartInfo(e.Uri.AbsoluteUri){UseShellExecute=true});e.Handled=true;}
  private void PresenceButton_Click(object sender,RoutedEventArgs e)=>TogglePresenceFromTray();
  private void Minimize_Click(object sender,RoutedEventArgs e)=>Hide();
  private async void SaveSettings_Click(object sender,RoutedEventArgs e)
