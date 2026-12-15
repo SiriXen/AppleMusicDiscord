@@ -24,7 +24,7 @@ public partial class App:System.Windows.Application
    _host=b.Build();await _host.StartAsync();
    _window=new MainWindow(_host.Services.GetRequiredService<PlaybackStatusStore>(),b.Configuration,settingsPath);
    _window.RequestExit+=(_,_)=>ExitApplication();SetupTray();
-   if(e.Args.Any(x=>x.Equals("--minimized",StringComparison.OrdinalIgnoreCase)))_window.Hide();else _window.Show();
+   if(string.IsNullOrWhiteSpace(appId)||e.Args.Any(x=>x.Equals("--window",StringComparison.OrdinalIgnoreCase)))_window.Show();else _window.Hide();
   }catch(Exception ex){System.Windows.MessageBox.Show(ex.ToString(),"Apple Music Discord — startup error",System.Windows.MessageBoxButton.OK,System.Windows.MessageBoxImage.Error);ExitApplication();}
  }
  private void SetupTray()
@@ -32,6 +32,7 @@ public partial class App:System.Windows.Application
   var menu=new Forms.ContextMenuStrip();menu.Items.Add("Open Apple Music Discord",null,(_,_)=>ShowWindow());
   menu.Items.Add("Pause / resume presence",null,(_,_)=>_window?.TogglePresenceFromTray());menu.Items.Add(new Forms.ToolStripSeparator());menu.Items.Add("Exit",null,(_,_)=>ExitApplication());
   _tray=new Forms.NotifyIcon{Text="Apple Music Discord",Icon=Drawing.SystemIcons.Application,ContextMenuStrip=menu,Visible=true};_tray.DoubleClick+=(_,_)=>ShowWindow();
+  _tray.ShowBalloonTip(3500,"Apple Music Discord","Running in the background. Discord activity updates when Apple Music plays.",Forms.ToolTipIcon.Info);
  }
  private void ShowWindow(){if(_window is null)return;_window.Show();_window.WindowState=System.Windows.WindowState.Normal;_window.Activate();}
  private void ExitApplication(){if(_tray is not null){_tray.Visible=false;_tray.Dispose();_tray=null;}Shutdown();}
