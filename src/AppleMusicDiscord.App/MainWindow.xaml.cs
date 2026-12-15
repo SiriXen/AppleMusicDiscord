@@ -36,11 +36,11 @@ public partial class MainWindow:Window
    settings["Presence"]!["PollIntervalMilliseconds"]=interval;settings["Presence"]!["Enabled"]=_status.Enabled;settings["App"]!["StartWithWindows"]=StartupCheck.IsChecked==true;
    await File.WriteAllTextAsync(_settingsPath,settings.ToJsonString(new JsonSerializerOptions{WriteIndented=true}));SetStartup(StartupCheck.IsChecked==true);
    SettingsHint.Text="Settings saved. Restart required to apply connection and polling changes.";
-   if(MessageBox.Show("Settings saved. Restart Apple Music Discord now?","Restart required",MessageBoxButton.YesNo,MessageBoxImage.Information)==MessageBoxResult.Yes)RestartApplication();
+   if(System.Windows.MessageBox.Show("Settings saved. Restart Apple Music Discord now?","Restart required",System.Windows.MessageBoxButton.YesNo,System.Windows.MessageBoxImage.Information)==MessageBoxResult.Yes)RestartApplication();
   }catch(Exception ex){SettingsHint.Text="Could not save settings: "+ex.Message;}
  }
  private static bool IsStartupEnabled(){using var k=Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run");return k?.GetValue("AppleMusicDiscord") is string;}
  private static void SetStartup(bool enabled){using var k=Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run",true)??Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run")??throw new InvalidOperationException("Cannot access Windows startup settings.");if(enabled){var exe=Environment.ProcessPath??Process.GetCurrentProcess().MainModule?.FileName;if(!string.IsNullOrWhiteSpace(exe))k.SetValue("AppleMusicDiscord",$"\"{exe}\" --minimized");}else k.DeleteValue("AppleMusicDiscord",false);}
  private void RestartApplication(){var exe=Environment.ProcessPath??Process.GetCurrentProcess().MainModule?.FileName;if(!string.IsNullOrWhiteSpace(exe))Process.Start(new ProcessStartInfo(exe){UseShellExecute=true});RequestExit?.Invoke(this,EventArgs.Empty);}
- protected override void OnClosing(System.ComponentModel.CancelEventArgs e){if(!Application.Current.Dispatcher.HasShutdownStarted){e.Cancel=true;Hide();return;}_timer.Stop();base.OnClosing(e);}
+ protected override void OnClosing(System.ComponentModel.CancelEventArgs e){if(!System.Windows.Application.Current.Dispatcher.HasShutdownStarted){e.Cancel=true;Hide();return;}_timer.Stop();base.OnClosing(e);}
 }
