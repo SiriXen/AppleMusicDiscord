@@ -2,6 +2,10 @@
 
 A lightweight Windows background companion that automatically shares Apple Music playback to Discord Rich Presence. It is **not a music player**.
 
+## Creator & contact
+
+Created and developed by **SiriXen**. In the app, click the creator name or **Contact developer on Discord** to open the creator's Discord profile: https://discord.com/users/959754333354872852.
+
 ## How it works
 1. Install and launch Apple Music Discord once.
 2. On first launch, enter your Discord Application ID (from the Discord Developer Portal) and save.
