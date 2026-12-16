@@ -15,7 +15,7 @@ public partial class MainWindow:Window
    WindowSubtitle.Text="One quick setup step. Your music stays in sync in the background.";
    NowPlayingCard.Visibility=Visibility.Collapsed;PresenceCard.Visibility=Visibility.Collapsed;
    MainContentGrid.ColumnDefinitions[0].Width=new GridLength(0);MainContentGrid.ColumnDefinitions[1].Width=new GridLength(0);MainContentGrid.ColumnDefinitions[2].Width=new GridLength(1,GridUnitType.Star);
-   SettingsCard.Margin=new Thickness(0);SettingsCard.VerticalAlignment=VerticalAlignment.Center;
+   SettingsCard.Margin=new Thickness(0);SettingsCard.VerticalAlignment=VerticalAlignment.Center;FooterGrid.Visibility=Visibility.Collapsed;
    SettingsHint.Text="Paste your Discord Application ID, then save. You can change settings later from the tray.";
   }
   _timer=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(500)};_timer.Tick+=(_,_)=>RefreshStatus();_timer.Start();RefreshStatus();
