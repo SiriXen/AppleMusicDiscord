@@ -1,0 +1,30 @@
+name: Feature request
+description: Suggest an improvement or a new feature for Apple Music Discord.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: "Thanks for helping improve Apple Music Discord! Please don't include passwords, Discord tokens, or other sensitive information."
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to improve?
+      description: Describe the problem or limitation you're running into.
+      placeholder: I wish the app could...
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: What would you like to happen?
+      description: Describe your suggested feature or behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Any alternative approaches you've thought about?
+    validations:
+      required: false
