@@ -7,7 +7,7 @@ public partial class MainWindow:Window
  public MainWindow(PlaybackStatusStore status,IConfiguration configuration,string settingsPath)
  {
   InitializeComponent();_status=status;_settingsPath=settingsPath;
-  ApplicationIdBox.Password=configuration["Discord:ApplicationId"]??"";SourceMatchBox.Text=configuration["Media:SourceAppUserModelIdContains"]??"AppleMusic";
+  ApplicationIdBox.Password=configuration["Discord:ApplicationId"]??"";if(!string.IsNullOrWhiteSpace(ApplicationIdBox.Password)){ApplicationIdBox.IsEnabled=false;SettingsHint.Text="Using the official SiriXen Discord application. No separate Developer Portal setup is needed.";}SourceMatchBox.Text=configuration["Media:SourceAppUserModelIdContains"]??"AppleMusic";
   PollIntervalBox.Text=configuration["Presence:PollIntervalMilliseconds"]??"1500";StartupCheck.IsChecked=IsStartupEnabled();
   if(string.IsNullOrWhiteSpace(ApplicationIdBox.Password)){
    Title="Apple Music Discord — First-time setup";Width=540;Height=520;MinWidth=520;MinHeight=480;ResizeMode=ResizeMode.NoResize;
