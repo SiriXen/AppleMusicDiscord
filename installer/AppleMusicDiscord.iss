@@ -1,7 +1,7 @@
 ; Apple Music Discord installer — Inno Setup 6
 #define AppName "Apple Music Discord"
-#define AppVersion "0.2.0"
-#define AppPublisher "AppleMusicDiscord"
+#define AppVersion "0.3.0"
+#define AppPublisher "SiriXen"
 #define AppExe "AppleMusicDiscord.exe"
 [Setup]
 AppId={{F2E23C41-7E35-4D3B-A5A6-5B2E3C47B912}
