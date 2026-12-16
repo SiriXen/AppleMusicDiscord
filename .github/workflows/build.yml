@@ -22,7 +22,9 @@ jobs:
       - name: Build
         run: dotnet build .\src\AppleMusicDiscord.App\AppleMusicDiscord.App.csproj --configuration Release --no-restore
       - name: Publish self-contained x64
-        run: dotnet publish .\src\AppleMusicDiscord.App\AppleMusicDiscord.App.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true --output .\artifacts\win-x64
+        env:
+          DISCORD_APPLICATION_ID: ${{ secrets.DISCORD_APPLICATION_ID }}
+        run: dotnet publish .\src\AppleMusicDiscord.App\AppleMusicDiscord.App.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DiscordApplicationId="$env:DISCORD_APPLICATION_ID" --output .\artifacts\win-x64
       - name: Install Inno Setup
         run: choco install innosetup --no-progress -y
       - name: Build installer
