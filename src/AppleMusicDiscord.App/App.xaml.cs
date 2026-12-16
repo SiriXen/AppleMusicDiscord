@@ -30,7 +30,7 @@ public partial class App:System.Windows.Application
  private void SetupTray()
  {
   var menu=new Forms.ContextMenuStrip();menu.Items.Add("Open Apple Music Discord",null,(_,_)=>ShowWindow());
-  menu.Items.Add("Pause / resume presence",null,(_,_)=>_window?.TogglePresenceFromTray());menu.Items.Add("Contact developer on Discord",null,(_,_)=>System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://discord.com/users/959754333354872852"){UseShellExecute=true}));menu.Items.Add(new Forms.ToolStripSeparator());menu.Items.Add("Exit",null,(_,_)=>ExitApplication());
+  menu.Items.Add("Pause / resume presence",null,(_,_)=>_window?.TogglePresenceFromTray());menu.Items.Add("About SiriXen & feature requests",null,(_,_)=>new AboutWindow().ShowDialog());menu.Items.Add("Contact developer on Discord",null,(_,_)=>System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://discord.com/users/959754333354872852"){UseShellExecute=true}));menu.Items.Add(new Forms.ToolStripSeparator());menu.Items.Add("Exit",null,(_,_)=>ExitApplication());
   _tray=new Forms.NotifyIcon{Text="Apple Music Discord",Icon=Drawing.SystemIcons.Application,ContextMenuStrip=menu,Visible=true};_tray.DoubleClick+=(_,_)=>ShowWindow();
   _tray.ShowBalloonTip(3500,"Apple Music Discord","Running in the background. Discord activity updates when Apple Music plays.",Forms.ToolTipIcon.Info);
  }
