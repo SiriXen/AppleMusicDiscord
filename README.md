@@ -33,9 +33,14 @@ The companion reads Windows media-session metadata (SMTC), resolves album artwor
 Windows 10 (19041+) or Windows 11 x64, Apple Music for Windows, and Discord desktop.
 
 ## Configuration
-Create an application in the Discord Developer Portal and copy its Application ID into the app's settings. Only the Application ID is needed. Never use or share a Discord user token.
+
+**Official SiriXen release installers** are preconfigured with the Apple Music Discord application ID. Users do not need to create their own Discord Developer application or enter an ID. They only need the Discord desktop client running and signed in.
+
+For local developer builds, configure `Discord:ApplicationId` in `%LOCALAPPDATA%\AppleMusicDiscord\appsettings.json`, or supply the MSBuild property `DiscordApplicationId` at publish time. The public source repository intentionally does not contain the developer application ID.
 
 Settings are stored in `%LOCALAPPDATA%\AppleMusicDiscord\appsettings.json`. After setup, the app starts in the tray by default. Double-click the tray icon to open settings; use `--window` to force the window to open.
+
+The official GitHub Actions build reads the repository Actions secret named `DISCORD_APPLICATION_ID`. Repository maintainers must add this secret under **Settings → Secrets and variables → Actions** before producing a public preconfigured installer.
 
 ## Diagnostics
 In a development checkout:
