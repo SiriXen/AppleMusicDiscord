@@ -14,7 +14,7 @@ public partial class App:System.Windows.Application
    Directory.CreateDirectory(Path.GetDirectoryName(settingsPath)!);
    if(!File.Exists(settingsPath))await File.WriteAllTextAsync(settingsPath,DefaultSettings);
    var b=Host.CreateApplicationBuilder();b.Configuration.AddJsonFile(settingsPath,optional:false,reloadOnChange:true);b.Configuration.AddEnvironmentVariables("AMDC_");b.Logging.ClearProviders();
-   var appId=b.Configuration["Discord:ApplicationId"]??"";var source=b.Configuration["Media:SourceAppUserModelIdContains"]??"AppleMusic";
+   var appId=b.Configuration["Discord:ApplicationId"]??"";if(string.IsNullOrWhiteSpace(appId))appId=DiscordApplicationDefaults.ApplicationId;if(!string.IsNullOrWhiteSpace(appId))b.Configuration["Discord:ApplicationId"]=appId;var source=b.Configuration["Media:SourceAppUserModelIdContains"]??"AppleMusic";
    b.Services.AddSingleton<IMediaSessionReader>(_=>new SmtcMediaSessionReader(source));
    b.Services.AddHttpClient<AppleArtworkResolver>(c=>{c.DefaultRequestHeaders.UserAgent.ParseAdd("AppleMusicDiscord/0.2");c.Timeout=TimeSpan.FromSeconds(8);});
    b.Services.AddSingleton(sp=>new DiscordPresencePublisher(appId,sp.GetRequiredService<ILogger<DiscordPresencePublisher>>()));
