@@ -9,6 +9,15 @@ public partial class MainWindow:Window
   InitializeComponent();_status=status;_settingsPath=settingsPath;
   ApplicationIdBox.Password=configuration["Discord:ApplicationId"]??"";SourceMatchBox.Text=configuration["Media:SourceAppUserModelIdContains"]??"AppleMusic";
   PollIntervalBox.Text=configuration["Presence:PollIntervalMilliseconds"]??"1500";StartupCheck.IsChecked=IsStartupEnabled();
+  if(string.IsNullOrWhiteSpace(ApplicationIdBox.Password)){
+   Title="Apple Music Discord — First-time setup";Width=540;Height=520;MinWidth=520;MinHeight=480;ResizeMode=ResizeMode.NoResize;
+   WindowHeadline.Text="Connect Discord to get started.";WindowHeadline.FontSize=23;
+   WindowSubtitle.Text="One quick setup step. Your music stays in sync in the background.";
+   NowPlayingCard.Visibility=Visibility.Collapsed;PresenceCard.Visibility=Visibility.Collapsed;
+   MainContentGrid.ColumnDefinitions[0].Width=new GridLength(0);MainContentGrid.ColumnDefinitions[1].Width=new GridLength(0);MainContentGrid.ColumnDefinitions[2].Width=new GridLength(1,GridUnitType.Star);
+   SettingsCard.Margin=new Thickness(0);SettingsCard.VerticalAlignment=VerticalAlignment.Center;
+   SettingsHint.Text="Paste your Discord Application ID, then save. You can change settings later from the tray.";
+  }
   _timer=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(500)};_timer.Tick+=(_,_)=>RefreshStatus();_timer.Start();RefreshStatus();
  }
  public void TogglePresenceFromTray(){_status.SetEnabled(!_status.Enabled);RefreshStatus();}
