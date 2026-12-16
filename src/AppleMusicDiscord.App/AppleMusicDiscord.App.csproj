@@ -9,7 +9,7 @@
     <GeneratedDiscordDefaults>$(IntermediateOutputPath)DiscordApplicationDefaults.g.cs</GeneratedDiscordDefaults>
   </PropertyGroup>
   <Target Name="GenerateDiscordApplicationDefaults" BeforeTargets="CoreCompile">
-    <WriteLinesToFile File="$(GeneratedDiscordDefaults)" Overwrite="true" Lines="namespace AppleMusicDiscord { internal static class DiscordApplicationDefaults { internal const string ApplicationId = &quot;$(DiscordApplicationId)&quot;; } }" />
+    <WriteLinesToFile File="$(GeneratedDiscordDefaults)" Overwrite="true" Lines="namespace AppleMusicDiscord { internal static class DiscordApplicationDefaults { internal const string ApplicationId = &quot;$(DiscordApplicationId)&quot;%3B } }" />
     <ItemGroup><Compile Include="$(GeneratedDiscordDefaults)" /></ItemGroup>
   </Target>
   <ItemGroup>
