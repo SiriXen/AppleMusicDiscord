@@ -14,7 +14,7 @@ namespace AppleMusicDiscord;
 public partial class App : System.Windows.Application
 {
     private IHost? _host; private Forms.NotifyIcon? _tray; private Drawing.Icon? _trayIcon; private MainWindow? _window;
-    private Mutex? _instanceMutex; private bool _ownsInstanceMutex;
+    private Mutex? _instanceMutex; private bool _ownsInstanceMutex; private bool _restartAfterExit; private string? _restartExecutable;
 
     protected override async void OnStartup(System.Windows.StartupEventArgs e)
     {
@@ -95,6 +95,8 @@ public partial class App : System.Windows.Application
         Directory.CreateDirectory(path); System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(path) { UseShellExecute = true });
     }
     private void ShowWindow() { if (_window is null) return; _window.Show(); _window.WindowState = System.Windows.WindowState.Normal; _window.Activate(); }
+    public void RequestRestart(string executable) { _restartExecutable = executable; _restartAfterExit = true; ExitApplication(); }
+
     private void ExitApplication()
     {
         if (_tray is not null) { _tray.Visible = false; _tray.Dispose(); _tray = null; }
@@ -105,7 +107,13 @@ public partial class App : System.Windows.Application
     {
         if (_host is not null) { try { await _host.StopAsync(TimeSpan.FromSeconds(3)); } catch { } _host.Dispose(); }
         if (_ownsInstanceMutex) { try { _instanceMutex?.ReleaseMutex(); } catch { } }
-        _instanceMutex?.Dispose(); base.OnExit(e);
+        _instanceMutex?.Dispose();
+        if (_restartAfterExit && !string.IsNullOrWhiteSpace(_restartExecutable))
+        {
+            try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(_restartExecutable) { UseShellExecute = true }); }
+            catch (Exception ex) { MessageBox.Show(ex.Message, "Could not restart Apple Music Discord", MessageBoxButton.OK, MessageBoxImage.Warning); }
+        }
+        base.OnExit(e);
     }
 
     private const string DefaultSettings = """{"Discord":{"ApplicationId":""},"Media":{"SourceAppUserModelIdContains":"AppleMusic"},"Presence":{"PollIntervalMilliseconds":1500,"Enabled":true},"App":{"StartWithWindows":false}}""";

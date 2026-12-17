@@ -176,8 +176,9 @@ public partial class MainWindow : Window
     private void RestartApplication()
     {
         var exe = Environment.ProcessPath ?? Process.GetCurrentProcess().MainModule?.FileName;
-        if (!string.IsNullOrWhiteSpace(exe)) Process.Start(new ProcessStartInfo(exe) { UseShellExecute = true });
-        RequestExit?.Invoke(this, EventArgs.Empty);
+        if (string.IsNullOrWhiteSpace(exe)) { SettingsHint.Text = "Could not determine the executable. Close and reopen the app manually."; return; }
+        if (Application.Current is App app) app.RequestRestart(exe);
+        else RequestExit?.Invoke(this, EventArgs.Empty);
     }
 
     protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
