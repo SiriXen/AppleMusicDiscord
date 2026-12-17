@@ -21,7 +21,7 @@ Please do not send passwords, Discord tokens, or other sensitive account details
 - Discord listening activity, timestamps and Apple Music link.
 - System tray controls, single-instance protection and optional Windows sign-in startup.
 - In-app presence toggle and settings.
-- Daily diagnostic log files.
+- Daily diagnostic log files.\n- Manual GitHub Releases update check (opens the official release page; it does not silently download or install updates).
 - Self-contained Windows x64 installer.
 
 ## Requirements
@@ -44,3 +44,6 @@ Use **About & feedback → Open diagnostic logs**, or open:
 The app writes daily files named `app-yyyy-MM-dd.log`. Logs include startup, Discord IPC connection attempts, track publication, and recoverable failures. They do not contain Discord user tokens.
 
 If Apple Music is not detected, set the session match field to a substring of its SMTC source app ID. Keep Discord desktop running; the companion retries the local IPC connection automatically.
+
+## Updates
+Open **About & feedback → Check for updates** to compare the installed version with the latest stable GitHub Release. If an update is available, the app opens the official release page for review. Updates are not installed automatically. A public GitHub Release must exist for this check to find a newer version.

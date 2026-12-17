@@ -25,6 +25,6 @@
 - [ ] Verify SMTC source IDs across Apple Music versions
 - [ ] Verify pause, seek, track switching and missing metadata
 - [ ] Verify Discord reconnect after Discord restarts
-- [ ] Add automated unit/integration tests
+- [x] Add automated unit tests for playback state and track identity\n- [ ] Add broader integration tests
 - [ ] Test Windows installer on clean Windows 10 and 11 machines
-- [ ] Sign installer and configure release/update channel
+- [x] Add a manual GitHub Releases update check\n- [ ] Publish first stable GitHub Release\n- [ ] Sign installer and configure a signed release/update channel
