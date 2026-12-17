@@ -1,12 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <OutputType>WinExe</OutputType><TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
-    <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion><UseWPF>true</UseWPF><UseWindowsForms>true</UseWindowsForms>
-    <ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><RootNamespace>AppleMusicDiscord</RootNamespace>
-    <AssemblyName>AppleMusicDiscord</AssemblyName><ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>0.3.0</Version><Product>Apple Music Discord</Product><Company>SiriXen</Company>
-    <DiscordApplicationId Condition="'$(DiscordApplicationId)' == ''"></DiscordApplicationId>
-    <GeneratedDiscordDefaults>$(IntermediateOutputPath)DiscordApplicationDefaults.g.cs</GeneratedDiscordDefaults>
+    <OutputType>WinExe</OutputType><TargetFramework>net8.0-windows10.0.19041.0</TargetFramework><TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
+    <UseWPF>true</UseWPF><UseWindowsForms>true</UseWindowsForms><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>
+    <RootNamespace>AppleMusicDiscord</RootNamespace><AssemblyName>AppleMusicDiscord</AssemblyName><ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\apple-music-discord.ico</ApplicationIcon><Version>0.3.2</Version><Product>Apple Music Discord</Product><Company>SiriXen</Company>
+    <DiscordApplicationId Condition="'$(DiscordApplicationId)' == ''"></DiscordApplicationId><GeneratedDiscordDefaults>$(IntermediateOutputPath)DiscordApplicationDefaults.g.cs</GeneratedDiscordDefaults>
   </PropertyGroup>
   <Target Name="GenerateDiscordApplicationDefaults" BeforeTargets="CoreCompile">
     <WriteLinesToFile File="$(GeneratedDiscordDefaults)" Overwrite="true" Lines="namespace AppleMusicDiscord { internal static class DiscordApplicationDefaults { internal const string ApplicationId = &quot;$(DiscordApplicationId)&quot;%3B } }" />
@@ -17,5 +15,6 @@
     <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="8.0.1" />
     <PackageReference Include="Microsoft.Extensions.Http" Version="8.0.1" />
     <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="8.0.1" />
+    <Resource Include="Assets\apple-music-discord.ico" />
   </ItemGroup>
 </Project>
