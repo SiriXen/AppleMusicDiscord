@@ -4,6 +4,7 @@ using System.Text.Json.Nodes;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Win32;
@@ -110,7 +111,7 @@ public partial class MainWindow : Window
             image.BeginInit(); image.CacheOption = BitmapCacheOption.OnLoad;
             image.CreateOptions = BitmapCreateOptions.IgnoreImageCache; image.UriSource = uri;
             image.EndInit(); image.Freeze();
-            ArtworkImage.Source = image; ArtworkFallback.Visibility = Visibility.Collapsed;
+            ArtworkImage.Opacity = 0; ArtworkImage.Source = image; ArtworkImage.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(220))); ArtworkFallback.Visibility = Visibility.Collapsed;
         }
         catch
         {
