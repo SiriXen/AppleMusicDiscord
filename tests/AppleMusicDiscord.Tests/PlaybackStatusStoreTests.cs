@@ -1,5 +1,6 @@
 using AppleMusicDiscord;
 using AppleMusicDiscord.Models;
+using Xunit;
 
 namespace AppleMusicDiscord.Tests;
 
