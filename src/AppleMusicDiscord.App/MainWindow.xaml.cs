@@ -72,10 +72,10 @@ public partial class MainWindow : Window
         ConnectionText.Text = _status.Connection;
         ConnectionDot.Fill = _status.Connection switch
         {
-            "Connected to Discord" => new SolidColorBrush(Color.FromRgb(76, 205, 137)),
-            "Reconnecting" or "Connecting to Discord" => new SolidColorBrush(Color.FromRgb(245, 174, 72)),
-            "Presence paused" => new SolidColorBrush(Color.FromRgb(132, 138, 151)),
-            _ => new SolidColorBrush(Color.FromRgb(250, 54, 90))
+            "Connected to Discord" => new SolidColorBrush(System.Windows.Media.Color.FromRgb(76, 205, 137)),
+            "Reconnecting" or "Connecting to Discord" => new SolidColorBrush(System.Windows.Media.Color.FromRgb(245, 174, 72)),
+            "Presence paused" => new SolidColorBrush(System.Windows.Media.Color.FromRgb(132, 138, 151)),
+            _ => new SolidColorBrush(System.Windows.Media.Color.FromRgb(250, 54, 90))
         };
         TrackTitle.Text = t.HasTrack ? t.Title : "Nothing playing yet";
         TrackArtist.Text = t.HasTrack ? t.Artist : "Start playing something in Apple Music";
@@ -149,7 +149,7 @@ public partial class MainWindow : Window
             await File.WriteAllTextAsync(_settingsPath, settings.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
             SetStartup(StartupCheck.IsChecked == true);
             SettingsHint.Text = "Settings saved. Restart required to apply source and polling changes.";
-            if (MessageBox.Show("Settings saved. Restart Apple Music Discord now?", "Restart required", MessageBoxButton.YesNo, MessageBoxImage.Information) == MessageBoxResult.Yes)
+            if (System.Windows.MessageBox.Show("Settings saved. Restart Apple Music Discord now?", "Restart required", MessageBoxButton.YesNo, MessageBoxImage.Information) == MessageBoxResult.Yes)
                 RestartApplication();
         }
         catch (Exception ex) { SettingsHint.Text = "Could not save settings: " + ex.Message; }
@@ -178,13 +178,13 @@ public partial class MainWindow : Window
     {
         var exe = Environment.ProcessPath ?? Process.GetCurrentProcess().MainModule?.FileName;
         if (string.IsNullOrWhiteSpace(exe)) { SettingsHint.Text = "Could not determine the executable. Close and reopen the app manually."; return; }
-        if (Application.Current is App app) app.RequestRestart(exe);
+        if (System.Windows.Application.Current is App app) app.RequestRestart(exe);
         else RequestExit?.Invoke(this, EventArgs.Empty);
     }
 
     protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
     {
-        if (!Application.Current.Dispatcher.HasShutdownStarted) { e.Cancel = true; Hide(); return; }
+        if (!System.Windows.Application.Current.Dispatcher.HasShutdownStarted) { e.Cancel = true; Hide(); return; }
         _timer.Stop(); base.OnClosing(e);
     }
 }

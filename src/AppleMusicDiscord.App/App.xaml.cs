@@ -26,7 +26,7 @@ public partial class App : System.Windows.Application
             catch (AbandonedMutexException) { _ownsInstanceMutex = true; }
             if (!_ownsInstanceMutex)
             {
-                MessageBox.Show("Apple Music Discord is already running. Open it from the system tray.", "Already running", MessageBoxButton.OK, MessageBoxImage.Information);
+                System.Windows.MessageBox.Show("Apple Music Discord is already running. Open it from the system tray.", "Already running", MessageBoxButton.OK, MessageBoxImage.Information);
                 Shutdown(); return;
             }
 
@@ -63,7 +63,7 @@ public partial class App : System.Windows.Application
         catch (Exception ex)
         {
             try { _host?.Services.GetService<ILogger<App>>()?.LogCritical(ex, "Application startup failed."); } catch { }
-            MessageBox.Show(ex.Message, "Apple Music Discord — startup error", MessageBoxButton.OK, MessageBoxImage.Error);
+            System.Windows.MessageBox.Show(ex.Message, "Apple Music Discord — startup error", MessageBoxButton.OK, MessageBoxImage.Error);
             ExitApplication();
         }
     }
@@ -111,7 +111,7 @@ public partial class App : System.Windows.Application
         if (_restartAfterExit && !string.IsNullOrWhiteSpace(_restartExecutable))
         {
             try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(_restartExecutable) { UseShellExecute = true }); }
-            catch (Exception ex) { MessageBox.Show(ex.Message, "Could not restart Apple Music Discord", MessageBoxButton.OK, MessageBoxImage.Warning); }
+            catch (Exception ex) { System.Windows.MessageBox.Show(ex.Message, "Could not restart Apple Music Discord", MessageBoxButton.OK, MessageBoxImage.Warning); }
         }
         base.OnExit(e);
     }
