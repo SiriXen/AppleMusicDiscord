@@ -1,6 +1,6 @@
 ; Apple Music Discord installer — Inno Setup 6
 #define AppName "Apple Music Discord"
-#define AppVersion "0.3.0"
+#define AppVersion "0.3.1"
 #define AppPublisher "SiriXen"
 #define AppExe "AppleMusicDiscord.exe"
 [Setup]
@@ -11,6 +11,7 @@ AppPublisher={#AppPublisher}
 DefaultDirName={autopf}\Apple Music Discord
 DefaultGroupName={#AppName}
 UninstallDisplayIcon={app}\{#AppExe}
+SetupIconFile=..\src\AppleMusicDiscord.App\Assets\apple-music-discord.ico
 OutputDir=..\artifacts
 OutputBaseFilename=AppleMusicDiscord-Setup-{#AppVersion}-x64
 ArchitecturesInstallIn64BitMode=x64
