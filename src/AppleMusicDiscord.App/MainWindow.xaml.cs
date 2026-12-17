@@ -168,7 +168,7 @@ public partial class MainWindow : Window
         if (enabled)
         {
             var exe = Environment.ProcessPath ?? Process.GetCurrentProcess().MainModule?.FileName;
-            if (!string.IsNullOrWhiteSpace(exe)) key.SetValue("AppleMusicDiscord", $"\\"{exe}\\" --minimized");
+            if (!string.IsNullOrWhiteSpace(exe)) key.SetValue("AppleMusicDiscord", $"\"{exe}\" --minimized");
         }
         else key.DeleteValue("AppleMusicDiscord", false);
     }
